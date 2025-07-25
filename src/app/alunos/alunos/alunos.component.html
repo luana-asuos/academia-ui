@@ -56,8 +56,15 @@
         <!-- CPF Column -->
         <ng-container matColumnDef="cpf">
           <mat-header-cell *matHeaderCellDef> CPF </mat-header-cell>
-          <mat-cell *matCellDef="let aluno" matTooltip="{{aluno.cpf}}">
-            {{ aluno.cpf }}
+          <mat-cell *matCellDef="let aluno">
+            <span>{{ aluno.cpf }}</span>
+            <span
+              *ngIf="!isCpfValido(aluno.cpf)"
+              class="cpf-warning-icon"
+              title="CPF inválido"
+            >
+              ⚠️
+            </span>
           </mat-cell>
         </ng-container>
 

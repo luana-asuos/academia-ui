@@ -32,6 +32,19 @@
       <mat-form-field class="full-width">
         <mat-label>CPF</mat-label>
         <input matInput placeholder="CPF" formControlName="cpf">
+
+        <!-- Sufixo: só um span com a classe -->
+        <span
+          matSuffix
+          class="cpf-warning-icon"
+          *ngIf="
+            form.get('cpf')?.hasError('cpfInvalido')
+            && (form.get('cpf')?.dirty || form.get('cpf')?.touched)
+          "
+          matTooltip="CPF inválido"
+        >
+          ⚠️
+        </span>
       </mat-form-field>
 
       <mat-form-field class="full-width">

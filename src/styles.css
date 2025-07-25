@@ -29,6 +29,14 @@ body {
   align-items: center;
 }
 
+/* Estilo para todos os ícones/avisos de CPF inválido */
+.cpf-warning-icon {
+  color: #FFC107;
+  font-size: 1rem;
+  vertical-align: middle;
+  margin-left: 4px;
+}
+
 .icon-add {
   border: none;
 

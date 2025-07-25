@@ -9,10 +9,10 @@ import { catchError, tap } from 'rxjs/operators';
 import { of } from 'rxjs';
 
 @Component({
-    selector: 'app-alunos',
-    templateUrl: './alunos.component.html',
-    styleUrls: ['./alunos.component.css'],
-    standalone: false
+  selector: 'app-alunos',
+  templateUrl: './alunos.component.html',
+  styleUrls: ['./alunos.component.css'],
+  standalone: false
 })
 export class AlunosComponent implements OnInit {
   public lista: Aluno[] = [];
@@ -97,5 +97,20 @@ export class AlunosComponent implements OnInit {
         console.error('Erro na subscrição:', err);
       }
     });
+  }
+
+  // Valida CPF para exibir o ícone de aviso na tabela
+  isCpfValido(cpf: string): boolean {
+    const digitos = (cpf ?? '').replace(/\D+/g, '');
+    if (digitos.length !== 11) return false;
+    let soma = 0;
+    for (let i = 0; i < 9; i++) soma += Number(digitos[i]) * (10 - i);
+    let d1 = 11 - (soma % 11);
+    if (d1 > 9) d1 = 0;
+    soma = 0;
+    for (let i = 0; i < 10; i++) soma += Number(digitos[i]) * (11 - i);
+    let d2 = 11 - (soma % 11);
+    if (d2 > 9) d2 = 0;
+    return d1 === Number(digitos[9]) && d2 === Number(digitos[10]);
   }
 }

@@ -1,15 +1,40 @@
 import { Component, OnInit } from '@angular/core';
-import { FormBuilder, FormGroup } from '@angular/forms';
+import { FormBuilder, FormGroup, AbstractControl, ValidationErrors } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { AlunosService } from '../services/alunos.service';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { AlunosService } from '../services/alunos.service';
 import { Aluno } from '../model/aluno';
 
+// Validador de CPF em TypeScript, reproduce a lógica Java
+function cpfTsValidador(control: AbstractControl): ValidationErrors | null {
+  const digitos = (control.value ?? '').toString().replace(/\D+/g, '');
+  if (digitos.length !== 11) {
+    return { cpfInvalido: true };
+  }
+
+  let soma = 0;
+  for (let i = 0; i < 9; i++) {
+    soma += Number(digitos[i]) * (10 - i);
+  }
+  let d1 = 11 - (soma % 11);
+  if (d1 > 9) d1 = 0;
+
+  soma = 0;
+  for (let i = 0; i < 10; i++) {
+    soma += Number(digitos[i]) * (11 - i);
+  }
+  let d2 = 11 - (soma % 11);
+  if (d2 > 9) d2 = 0;
+
+  const valido = d1 === Number(digitos[9]) && d2 === Number(digitos[10]);
+  return valido ? null : { cpfInvalido: true };
+}
+
 @Component({
-    selector: 'app-aluno-form',
-    templateUrl: './aluno-form.component.html',
-    styleUrls: ['./aluno-form.component.css'],
-    standalone: false
+  selector: 'app-aluno-form',
+  templateUrl: './aluno-form.component.html',
+  styleUrls: ['./aluno-form.component.css'],
+  standalone: false
 })
 export class AlunoFormComponent implements OnInit {
   form: FormGroup;
@@ -28,7 +53,7 @@ export class AlunoFormComponent implements OnInit {
       telefone: [null],
       email: [null],
       rg: [null],
-      cpf: [null],
+      cpf: [null, [cpfTsValidador]],               // <— aplica o validador aqui
       dataVencimento: [null],
       enderecoModel: this.formBuilder.group({
         rua: [null],
@@ -87,8 +112,8 @@ export class AlunoFormComponent implements OnInit {
       },
     };
 
+    // assume que todos podem salvar; o ícone de aviso já sinaliza CPF inválido
     if (this.alunoId) {
-      // Editar aluno existente
       this.service.editarAluno({ id: this.alunoId, ...this.form.value }).subscribe({
         next: () => {
           this.snackBar.open('Aluno atualizado com sucesso!', '', { duration: 5000 });
@@ -100,7 +125,6 @@ export class AlunoFormComponent implements OnInit {
         },
       });
     } else {
-      // Adicionar novo aluno
       this.service.adicionarAluno(aluno).subscribe({
         next: () => {
           this.snackBar.open('Aluno adicionado com sucesso!', '', { duration: 5000 });
